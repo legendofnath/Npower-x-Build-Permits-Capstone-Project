@@ -1,19 +1,35 @@
-# Npower-x-Build-Permits-Capstone-Project.
-AWS Solutions Architect capstone: a data lake and analytics dashboard for city building permit processing times. Built on S3, Glue, Athena, and QuickSight, with IAM and CloudTrail security.
+# Building permits data lake
 
-## Project summary
+AWS Solutions Architect capstone, Group 6. A data lake that shows a city permit office where building permits wait longest, built with S3, Glue, Athena and IAM.
 
-**Problem:** City permit offices need to know where building permits take longest to approve, but the data sits in separate permit, inspection, and zoning records.
+![Architecture](docs/architecture.png)
 
-**Audience:** The city permit office manager, who uses the dashboard to find slow neighborhoods and permit types.
+## What we found
 
-**Approach:**
-1. Store raw permit, inspection, and parcel/zoning files in S3 (`raw/`), unchanged.
-2. Catalog the files with a Glue crawler so Athena can query them.
-3. Clean and join the datasets with a Glue job, and write partitioned Parquet to `processed/`.
-4. Aggregate with Athena SQL: average days to approve by permit type, approval rate by zone, and inspection failures by month.
-5. Show the results in a QuickSight dashboard.
+In Chicago's 2025 data (32,031 permits), renovations are 17% of permits but 48% of all waiting days. They average 87.6 days, against 8.4 for express permits.
 
-**Security:** Scoped IAM roles for each service, encryption at rest on S3, and CloudTrail logging.
+## How it works
 
-**Status:** Planning and initial setup.
+1. `scripts/g6_permits.sh` downloads permit and neighborhood files from Chicago's open data portal into `raw/` in S3.
+2. A Glue crawler finds the columns and saves the tables in the Data Catalog.
+3. Athena cleans and joins the data, and saves it as Parquet in `processed/`, split by month.
+4. Athena SQL answers the questions. See `queries/demo.sql`.
+
+## Run it
+
+In CloudShell, us-east-1:
+
+```
+bash g6_permits.sh build     # load, crawl, clean, query
+bash g6_permits.sh demo      # add January 2026 and show the change
+bash g6_permits.sh reset     # undo the demo
+bash g6_permits.sh cleanup   # permanently delete the crawler, tables and files
+```
+
+## Status
+
+- Chicago: built and tested in AWS, December 2026.
+- Anaheim (Orange County): `scripts/g6_anaheim.sh` is ready. Loading is waiting on a complete export, because the city's CSV stops at 2,000 rows.
+- Dashboard (QuickSight): not built.
+
+The build scripts were written with an AI assistant (Claude) and run by the team.
