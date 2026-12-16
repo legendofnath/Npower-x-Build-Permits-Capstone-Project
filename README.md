@@ -29,7 +29,7 @@ bash g6_permits.sh cleanup   # permanently delete the crawler, tables and files
 ## Status
 
 - Chicago: built and tested in AWS, December 2026.
-- Anaheim (Orange County): `scripts/g6_anaheim.sh` is ready. Loading is waiting on a complete export, because the city's CSV stops at 2,000 rows.
+- Anaheim (Orange County): loaded with `scripts/g6_anaheim.sh`, 892 permits from January and February 2026. Residential additions wait longest, 254.4 days on average. The city's CSV stops at 2,000 rows, so export no more than three months at a time.
 - Dashboard (QuickSight): not built.
 
 The build scripts were written with an AI assistant (Claude) and run by the team.

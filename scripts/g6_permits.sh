@@ -93,7 +93,7 @@ results() {
 }
 
 reset_demo() {
-  aws s3 rm "s3://$BUCKET/raw/permits/permits_2026_01.csv" --only-show-errors
+  aws s3 rm "s3://$BUCKET/raw/permits/chicago_2026_01.csv" --only-show-errors
   aws s3 rm "s3://$BUCKET/processed/permits/issue_month=2026-01/" --recursive --only-show-errors
 }
 
@@ -121,9 +121,9 @@ build() {
   fetch ydr8-5enu "$FIELDS" "issue_date between '2026-01-01T00:00:00' and '2026-01-31T23:59:59'" "$WORK/j.csv" || stop "January download failed"
   fetch igwz-8jzy "area_numbe as area_num,community as area_name" "area_numbe is not null" "$WORK/a.csv" || stop "neighborhood download failed"
   reset_demo
-  aws s3 cp "$WORK/y.csv" "s3://$BUCKET/raw/permits/permits_2025.csv" --only-show-errors || stop "upload failed"
-  aws s3 cp "$WORK/a.csv" "s3://$BUCKET/raw/areas/areas.csv" --only-show-errors || stop "upload failed"
-  aws s3 cp "$WORK/j.csv" "s3://$BUCKET/incoming/permits_2026_01.csv" --only-show-errors || stop "upload failed"
+  aws s3 cp "$WORK/y.csv" "s3://$BUCKET/raw/permits/chicago_2025.csv" --only-show-errors || stop "upload failed"
+  aws s3 cp "$WORK/a.csv" "s3://$BUCKET/raw/areas/chicago_areas.csv" --only-show-errors || stop "upload failed"
+  aws s3 cp "$WORK/j.csv" "s3://$BUCKET/incoming/chicago_2026_01.csv" --only-show-errors || stop "upload failed"
   aws s3 ls "s3://$BUCKET/raw/" --recursive --human-readable
 
   say "3/6 Giving the Glue role access to this bucket only"
@@ -185,7 +185,7 @@ demo() {
   say "BEFORE: the latest months in the lake"
   q "SELECT issue_month, count(*) AS permits FROM $DB.permits_clean GROUP BY issue_month ORDER BY issue_month DESC LIMIT 3" || stop "query failed"
   say "A new file arrives in S3: January 2026"
-  aws s3 cp "s3://$BUCKET/incoming/permits_2026_01.csv" "s3://$BUCKET/raw/permits/permits_2026_01.csv" || stop "copy failed"
+  aws s3 cp "s3://$BUCKET/incoming/chicago_2026_01.csv" "s3://$BUCKET/raw/permits/chicago_2026_01.csv" || stop "copy failed"
   say "Athena cleans the new rows into Parquet"
   q "INSERT INTO $DB.permits_clean $CLEAN_SELECT AND substr(cast(p.issue_date AS varchar), 1, 7) = '2026-01'" quiet || stop "insert failed"
   say "AFTER: January is in the results"
