@@ -1,4 +1,4 @@
--- Query A: run before and after the new file lands in raw/permits/
+-- Query A: run before and after the new file lands in raw/chicago/permits/
 SELECT count(*) AS permits FROM capstone_g6_permits.permits;
 
 -- Query B: average wait by permit type, 2025

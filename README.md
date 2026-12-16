@@ -10,9 +10,9 @@ In Chicago's 2025 data (32,031 permits), renovations are 17% of permits but 48% 
 
 ## How it works
 
-1. `scripts/g6_permits.sh` downloads permit and neighborhood files from Chicago's open data portal into `raw/` in S3.
+1. `scripts/g6_permits.sh` downloads permit and neighborhood files from Chicago's open data portal into `raw/chicago/` in S3. Each city has its own folder.
 2. A Glue crawler finds the columns and saves the tables in the Data Catalog.
-3. Athena cleans and joins the data, and saves it as Parquet in `processed/`, split by month.
+3. Athena cleans and joins the data, and saves it as Parquet in `processed/chicago/`, split by month.
 4. Athena SQL answers the questions. See `queries/demo.sql`.
 
 ## Run it

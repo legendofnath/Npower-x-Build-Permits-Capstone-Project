@@ -93,8 +93,8 @@ results() {
 }
 
 reset_demo() {
-  aws s3 rm "s3://$BUCKET/raw/permits/chicago_2026_01.csv" --only-show-errors
-  aws s3 rm "s3://$BUCKET/processed/permits/issue_month=2026-01/" --recursive --only-show-errors
+  aws s3 rm "s3://$BUCKET/raw/chicago/permits/chicago_2026_01.csv" --only-show-errors
+  aws s3 rm "s3://$BUCKET/processed/chicago/issue_month=2026-01/" --recursive --only-show-errors
 }
 
 # True if Glue has the table with the expected column names.
@@ -121,8 +121,8 @@ build() {
   fetch ydr8-5enu "$FIELDS" "issue_date between '2026-01-01T00:00:00' and '2026-01-31T23:59:59'" "$WORK/j.csv" || stop "January download failed"
   fetch igwz-8jzy "area_numbe as area_num,community as area_name" "area_numbe is not null" "$WORK/a.csv" || stop "neighborhood download failed"
   reset_demo
-  aws s3 cp "$WORK/y.csv" "s3://$BUCKET/raw/permits/chicago_2025.csv" --only-show-errors || stop "upload failed"
-  aws s3 cp "$WORK/a.csv" "s3://$BUCKET/raw/areas/chicago_areas.csv" --only-show-errors || stop "upload failed"
+  aws s3 cp "$WORK/y.csv" "s3://$BUCKET/raw/chicago/permits/chicago_2025.csv" --only-show-errors || stop "upload failed"
+  aws s3 cp "$WORK/a.csv" "s3://$BUCKET/raw/chicago/areas/chicago_areas.csv" --only-show-errors || stop "upload failed"
   aws s3 cp "$WORK/j.csv" "s3://$BUCKET/incoming/chicago_2026_01.csv" --only-show-errors || stop "upload failed"
   aws s3 ls "s3://$BUCKET/raw/" --recursive --human-readable
 
@@ -140,7 +140,7 @@ build() {
   aws glue get-database --name "$DB" >/dev/null 2>&1 || aws glue create-database --database-input "Name=$DB" || stop "cannot create the Glue database"
   if ! aws glue get-crawler --name "$CRAWLER" >/dev/null 2>&1; then
     aws glue create-crawler --name "$CRAWLER" --role "$ROLE" --database-name "$DB" \
-      --targets "S3Targets=[{Path=s3://$BUCKET/raw/permits/},{Path=s3://$BUCKET/raw/areas/}]" \
+      --targets "S3Targets=[{Path=s3://$BUCKET/raw/chicago/permits/},{Path=s3://$BUCKET/raw/chicago/areas/}]" \
       --tags Project=Capstone,Owner=Group_6 || echo "  note: could not create the crawler"
   fi
   if aws glue start-crawler --name "$CRAWLER"; then
@@ -157,21 +157,21 @@ build() {
     CRAWLED=no
     aws glue delete-table --database-name "$DB" --name permits 2>/dev/null
     q "CREATE EXTERNAL TABLE $DB.permits (id string, permit_type string, application_start_date string, issue_date string, processing_time string, reported_cost string, community_area string)
-       ROW FORMAT DELIMITED FIELDS TERMINATED BY ',' LOCATION 's3://$BUCKET/raw/permits/'
+       ROW FORMAT DELIMITED FIELDS TERMINATED BY ',' LOCATION 's3://$BUCKET/raw/chicago/permits/'
        TBLPROPERTIES ('skip.header.line.count'='1')" quiet || stop "cannot create the permits table"
   fi
   if ! table_ok areas area_name; then
     CRAWLED=no
     aws glue delete-table --database-name "$DB" --name areas 2>/dev/null
     q "CREATE EXTERNAL TABLE $DB.areas (area_num string, area_name string)
-       ROW FORMAT DELIMITED FIELDS TERMINATED BY ',' LOCATION 's3://$BUCKET/raw/areas/'
+       ROW FORMAT DELIMITED FIELDS TERMINATED BY ',' LOCATION 's3://$BUCKET/raw/chicago/areas/'
        TBLPROPERTIES ('skip.header.line.count'='1')" quiet || stop "cannot create the areas table"
   fi
 
   say "5/6 Cleaning the data into Parquet with Athena"
   q "DROP TABLE IF EXISTS $DB.permits_clean" quiet || stop "cannot drop the old table"
-  aws s3 rm "s3://$BUCKET/processed/permits/" --recursive --only-show-errors
-  q "CREATE TABLE $DB.permits_clean WITH (format='PARQUET', external_location='s3://$BUCKET/processed/permits/', partitioned_by=ARRAY['issue_month']) AS $CLEAN_SELECT" quiet || stop "the cleaning step failed"
+  aws s3 rm "s3://$BUCKET/processed/chicago/" --recursive --only-show-errors
+  q "CREATE TABLE $DB.permits_clean WITH (format='PARQUET', external_location='s3://$BUCKET/processed/chicago/', partitioned_by=ARRAY['issue_month']) AS $CLEAN_SELECT" quiet || stop "the cleaning step failed"
 
   say "6/6 Results"
   results
@@ -185,7 +185,7 @@ demo() {
   say "BEFORE: the latest months in the lake"
   q "SELECT issue_month, count(*) AS permits FROM $DB.permits_clean GROUP BY issue_month ORDER BY issue_month DESC LIMIT 3" || stop "query failed"
   say "A new file arrives in S3: January 2026"
-  aws s3 cp "s3://$BUCKET/incoming/chicago_2026_01.csv" "s3://$BUCKET/raw/permits/chicago_2026_01.csv" || stop "copy failed"
+  aws s3 cp "s3://$BUCKET/incoming/chicago_2026_01.csv" "s3://$BUCKET/raw/chicago/permits/chicago_2026_01.csv" || stop "copy failed"
   say "Athena cleans the new rows into Parquet"
   q "INSERT INTO $DB.permits_clean $CLEAN_SELECT AND substr(cast(p.issue_date AS varchar), 1, 7) = '2026-01'" quiet || stop "insert failed"
   say "AFTER: January is in the results"
