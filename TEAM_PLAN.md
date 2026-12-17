@@ -7,7 +7,7 @@ AWS Solutions Architect capstone: building permits data lake and analytics dashb
 | Role | Owner | Responsibilities |
 |---|---|---|
 | Project lead, documentation, demo | Nathan | Task board, weekly check-in, decisions log, documentation, final demo |
-| Infrastructure and architecture | Eric, Manjilia | Architecture approval, S3 and core service setup, cost checks |
+| Infrastructure and architecture | Eric, Manjila | Architecture approval, S3 and core service setup, cost checks |
 | Integration and automation | Sarah | Data source inventory, Glue crawler and job, ingestion flow |
 | Security and IAM | Liaquathkhan | Role and policy review, least privilege, CloudTrail and encryption checks |
 
@@ -27,7 +27,7 @@ AWS Solutions Architect capstone: building permits data lake and analytics dashb
 - [ ] Task board created with task, owner, status, due date (Nathan)
 - [ ] Weekly 30-minute check-in scheduled (Nathan)
 - [ ] Everyone signs in to the Group_6 AWS console and sets a new password (everyone)
-- [ ] Architecture draft from README posted to `#decisions` for approval (Eric, Manjilia)
+- [ ] Architecture draft from README posted to `#decisions` for approval (Eric, Manjila)
 - [ ] Data source list and arrival method posted (Sarah)
 - [ ] IAM and policy review checklist posted to `#aws-setup` (Liaquathkhan)
 - [ ] Running resources checked at end of week (everyone)
