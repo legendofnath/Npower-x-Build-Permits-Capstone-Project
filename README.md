@@ -15,9 +15,14 @@ In Chicago's 2025 data (32,031 permits), renovations are 17% of permits but 48% 
 - [Project documentation (PDF)](docs/project_documentation.pdf), also [online](https://claude.ai/artifact/S7C8t4EczHbByuDcVKboet)
 - [Presenter playbook](docs/playbook/index.html): scripts and live demo steps. Open the file in a browser. Also [online](https://claude.ai/artifact/5hcB9QJbdURMg4b41YBi53)
 
+## Data sources
+
+- Chicago: [City of Chicago Data Portal, Building Permits](https://data.cityofchicago.org/Buildings/Building-Permits/ydr8-5enu/data_preview). The script downloads 2025 permits through the portal's API (`ydr8-5enu`), plus the Community Areas file (`igwz-8jzy`) for neighborhood names.
+- Anaheim (Orange County): [City of Anaheim, Issued Building Permits](https://gis.anaheim.net/planning/issuedpermits/). Exported as CSV from the site, then uploaded to `raw/anaheim/permits/`.
+
 ## How it works
 
-1. `scripts/g6_permits.sh` downloads permit and neighborhood files from Chicago's open data portal into `raw/chicago/` in S3. Each city has its own folder.
+1. `scripts/g6_permits.sh` downloads permit and neighborhood files from [Chicago's open data portal](https://data.cityofchicago.org/Buildings/Building-Permits/ydr8-5enu/data_preview) into `raw/chicago/` in S3. Each city has its own folder.
 2. A Glue crawler finds the columns and saves the tables in the Data Catalog.
 3. Athena cleans and joins the data, and saves it as Parquet in `processed/chicago/`, split by month.
 4. Athena SQL answers the questions. See `queries/demo.sql` and `queries/saved_queries.md`.
