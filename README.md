@@ -13,7 +13,8 @@ In Chicago's 2025 data (32,031 permits), renovations are 17% of permits but 48% 
 1. `scripts/g6_permits.sh` downloads permit and neighborhood files from Chicago's open data portal into `raw/chicago/` in S3. Each city has its own folder.
 2. A Glue crawler finds the columns and saves the tables in the Data Catalog.
 3. Athena cleans and joins the data, and saves it as Parquet in `processed/chicago/`, split by month.
-4. Athena SQL answers the questions. See `queries/demo.sql`.
+4. Athena SQL answers the questions. See `queries/demo.sql` and `queries/saved_queries.md`.
+5. A Looker Studio dashboard reads the `dashboard_permits` view, exported from Athena as a CSV.
 
 ## Run it
 
@@ -30,6 +31,18 @@ bash g6_permits.sh cleanup   # permanently delete the crawler, tables and files
 
 - Chicago: built and tested in AWS, December 2026.
 - Anaheim (Orange County): loaded with `scripts/g6_anaheim.sh`, 892 permits from January and February 2026. Residential additions wait longest, 254.4 days on average. The city's CSV stops at 2,000 rows, so export no more than three months at a time.
-- Dashboard (QuickSight): not built.
+- Dashboard: built in Looker Studio (free), because QuickSight is a paid, account-wide service. It reads a CSV exported from Athena, so it doesn't update by itself. Three pages: what is happening, where to act, and a what-if slider.
+
+![Dashboard, Chicago](docs/dashboard_chicago.png)
+
+## Recovering after an account reset
+
+On December 17, 2026 a reset of the class AWS account emptied the bucket, wiped CloudShell and blanked the SQL in the saved queries. The bucket, Glue role, boundary and databases survived. To recover:
+
+1. Copy `scripts/g6_permits.sh` and `scripts/g6_anaheim.sh` into CloudShell.
+2. Point the Chicago crawler at `raw/chicago/permits/` and `raw/chicago/areas/` if it shows older paths.
+3. Run `bash g6_permits.sh build`.
+4. Export Anaheim permits for January 1 to March 31 from the city's site, upload the CSV to CloudShell and run `bash g6_anaheim.sh build`.
+5. Paste the SQL back into the saved queries listed in `queries/saved_queries.md`.
 
 The build scripts were written with an AI assistant (Claude) and run by the team.

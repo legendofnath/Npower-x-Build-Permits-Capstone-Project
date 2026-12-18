@@ -1,4 +1,4 @@
--- One table for the QuickSight dashboard: Chicago 2025 and Anaheim January-February 2026
+-- One table for the dashboard (exported to Looker Studio): Chicago 2025 and Anaheim January-February 2026
 CREATE OR REPLACE VIEW capstone_g6_permits.dashboard_permits AS
 SELECT 'Chicago' AS city, permit_type, coalesce(neighborhood, 'Not recorded') AS area,
        issued_on, date_parse(issue_month, '%Y-%m') AS issue_month, days_to_approve
