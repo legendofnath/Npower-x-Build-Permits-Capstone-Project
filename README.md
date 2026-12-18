@@ -8,6 +8,13 @@ AWS Solutions Architect capstone, Group 6. A data lake that shows a city permit 
 
 In Chicago's 2025 data (32,031 permits), renovations are 17% of permits but 48% of all waiting days. They average 87.6 days, against 8.4 for express permits.
 
+## Project files
+
+- [Live dashboard (Looker Studio)](https://datastudio.google.com/s/rFtFMw34TMU)
+- [Slide deck (PDF)](docs/slide_deck.pdf), also [online](https://claude.ai/artifact/Gb7v3DcTzeR6fZ5GmsChCb)
+- [Project documentation (PDF)](docs/project_documentation.pdf), also [online](https://claude.ai/artifact/S7C8t4EczHbByuDcVKboet)
+- [Presenter playbook](docs/playbook/index.html): scripts and live demo steps. Open the file in a browser. Also [online](https://claude.ai/artifact/5hcB9QJbdURMg4b41YBi53)
+
 ## How it works
 
 1. `scripts/g6_permits.sh` downloads permit and neighborhood files from Chicago's open data portal into `raw/chicago/` in S3. Each city has its own folder.
@@ -31,7 +38,7 @@ bash g6_permits.sh cleanup   # permanently delete the crawler, tables and files
 
 - Chicago: built and tested in AWS, December 2026.
 - Anaheim (Orange County): loaded with `scripts/g6_anaheim.sh`, 892 permits from January and February 2026. Residential additions wait longest, 254.4 days on average. The city's CSV stops at 2,000 rows, so export no more than three months at a time.
-- Dashboard: built in Looker Studio (free), because QuickSight is a paid, account-wide service. It reads a CSV exported from Athena, so it doesn't update by itself. Three pages: what is happening, where to act, and a what-if slider.
+- Dashboard: [built in Looker Studio](https://datastudio.google.com/s/rFtFMw34TMU) (free), because QuickSight is a paid, account-wide service. It reads a CSV exported from Athena, so it doesn't update by itself. Three pages: what is happening, where to act, and a what-if slider.
 
 ![Dashboard, Chicago](docs/dashboard_chicago.png)
 
